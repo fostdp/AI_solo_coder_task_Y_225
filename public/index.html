@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代水车提水灌溉模拟系统 v2.0</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="hydraulic-framework.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>🏞️ 古代水车提水灌溉模拟系统</h1>
+                    <p>体验古人智慧 · 探索水力机械的奥秘</p>
+                </div>
+                <div class="header-badges">
+                    <span class="badge badge-version">v2.0.0</span>
+                    <span class="badge badge-status" id="systemStatus">● 在线</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="panel-section canvas-section">
+                    <canvas id="simulationCanvas" width="800" height="500"></canvas>
+                    <div class="canvas-controls">
+                        <button id="playPauseBtn" class="btn btn-primary">⏸️ 暂停</button>
+                        <button id="resetBtn" class="btn btn-secondary">🔄 重置</button>
+                        <button id="analyzeBtn" class="btn btn-info">📊 效率分析</button>
+                        <button id="saveSnapshotBtn" class="btn btn-success">📸 保存快照</button>
+                        <button id="loadHistoryBtn" class="btn btn-warning">📜 加载历史</button>
+                    </div>
+                </div>
+
+                <div class="panel-section analysis-section" id="analysisPanel" style="display: none;">
+                    <div class="section-header">
+                        <h3>📈 效率分析报告</h3>
+                        <button class="btn btn-small btn-close" onclick="document.getElementById('analysisPanel').style.display='none'">✕</button>
+                    </div>
+                    <div class="analysis-content" id="analysisContent">
+                        <div class="analysis-loading">点击"效率分析"按钮生成报告...</div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>📜 历史记录</h3>
+                    <div class="history-list" id="historyList">
+                        <p class="empty-hint">暂无历史记录</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="panel-section">
+                    <h3>⚙️ 水力参数调节</h3>
+                    
+                    <div class="control-group">
+                        <label for="waterFlowSpeed">
+                            水流速度: <span class="value-highlight" id="waterFlowSpeedValue">1.5</span> m/s
+                        </label>
+                        <input type="range" id="waterFlowSpeed" min="0.5" max="5" step="0.1" value="1.5">
+                        <div class="param-range">
+                            <span>0.5</span>
+                            <span class="safe-range">安全范围: 0.5-3.5 m/s</span>
+                            <span>5.0</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="wheelDiameter">
+                            筒车直径: <span class="value-highlight" id="wheelDiameterValue">3.0</span> m
+                        </label>
+                        <input type="range" id="wheelDiameter" min="1" max="6" step="0.2" value="3.0">
+                        <div class="param-range">
+                            <span>1.0</span>
+                            <span>6.0</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="bucketCount">
+                            水筒数量: <span class="value-highlight" id="bucketCountValue">8</span> 个
+                        </label>
+                        <input type="range" id="bucketCount" min="4" max="16" step="1" value="8">
+                        <div class="param-range">
+                            <span>4</span>
+                            <span>16</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="efficiency">
+                            机械效率: <span class="value-highlight" id="efficiencyValue">70</span>%
+                        </label>
+                        <input type="range" id="efficiency" min="30" max="95" step="1" value="70">
+                        <div class="param-range">
+                            <span>30%</span>
+                            <span>95%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>📊 实时运行数据</h3>
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <span class="label">转速</span>
+                            <span class="value" id="rotationalSpeed">0.00</span>
+                            <span class="unit">rpm</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">提水量</span>
+                            <span class="value" id="waterLiftRate">0.00</span>
+                            <span class="unit">L/min</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">日灌溉</span>
+                            <span class="value" id="irrigationArea">0.00</span>
+                            <span class="unit">m²</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">输出功率</span>
+                            <span class="value" id="power">0.000</span>
+                            <span class="unit">kW</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">单筒容积</span>
+                            <span class="value" id="bucketVolume">0.0</span>
+                            <span class="unit">L</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">驱动扭矩</span>
+                            <span class="value" id="drivingTorque">0.00</span>
+                            <span class="unit">N·m</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">实际效率</span>
+                            <span class="value" id="actualEfficiency">0.0</span>
+                            <span class="unit">%</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">填充率</span>
+                            <span class="value" id="effectiveFillRatio">0</span>
+                            <span class="unit">%</span>
+                        </div>
+                        <div class="data-item full-width status-item">
+                            <span class="label">工况状态</span>
+                            <span class="value status-normal" id="overloadStatus">正常</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>⚖️ 扭矩平衡</h3>
+                    <div class="torque-bars">
+                        <div class="torque-item">
+                            <div class="torque-label">驱动扭矩</div>
+                            <div class="torque-bar-container">
+                                <div class="torque-bar torque-driving" id="drivingTorqueBar"></div>
+                            </div>
+                            <div class="torque-value" id="drivingTorqueValue">0 N·m</div>
+                        </div>
+                        <div class="torque-item">
+                            <div class="torque-label">负载扭矩</div>
+                            <div class="torque-bar-container">
+                                <div class="torque-bar torque-load" id="loadTorqueBar"></div>
+                            </div>
+                            <div class="torque-value" id="loadTorqueValue">0 N·m</div>
+                        </div>
+                        <div class="torque-item">
+                            <div class="torque-label">净扭矩</div>
+                            <div class="torque-bar-container">
+                                <div class="torque-bar torque-net" id="netTorqueBar"></div>
+                            </div>
+                            <div class="torque-value" id="netTorqueValue">0 N·m</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🏛️ 古代著名水车</h3>
+                    <div class="historical-list" id="historicalList">
+                        <div class="loading-hint">加载中...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>💡 提示：调节水流速度和筒车直径观察水车运转变化 | 数据自动保存到SQLite数据库 | 系统包含完整的古代水利工程数据库</p>
+        </footer>
+    </div>
+
+    <script src="simulation.js"></script>
+</body>
+</html>

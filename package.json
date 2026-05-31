@@ -1,0 +1,31 @@
+{
+  "name": "ancient-waterwheel-simulator",
+  "version": "2.0.0",
+  "description": "古代水车提水灌溉模拟全栈应用 - 包含Canvas动画、水轮动力学模型、古代水利工程数据库",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test-validation.js",
+    "init-db": "node -e \"require('./database').initDatabase().then(() => console.log('DB initialized'))\"",
+    "health": "curl -f http://localhost:3001/health || echo 'Server not running'"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "cors": "^2.8.5"
+  },
+  "keywords": [
+    "waterwheel",
+    "simulation",
+    "canvas",
+    "hydraulic",
+    "ancient-engineering",
+    "irrigation"
+  ],
+  "author": "Engineering Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
